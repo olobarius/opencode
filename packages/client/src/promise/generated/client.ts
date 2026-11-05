@@ -262,6 +262,8 @@ import type {
   ExperimentalBlobRemoveInput,
   ExperimentalBlobRemoveOutput,
   ExperimentalBrowserTunnelOutput,
+  ExperimentalPluginWebInput,
+  ExperimentalPluginWebOutput,
   ExperimentalAutomationCreateInput,
   ExperimentalAutomationCreateOutput,
   ExperimentalAutomationListInput,
@@ -1693,6 +1695,20 @@ export function make(options: ClientOptions) {
               path: `/api/experimental/browser/tunnel`,
               successStatus: 200,
               declaredStatuses: [400, 401, 403],
+              empty: false,
+            },
+            requestOptions,
+          ),
+      },
+      plugin: {
+        web: (input?: ExperimentalPluginWebInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalPluginWebOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/plugin/web`,
+              query: { location: input?.["location"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404, 503],
               empty: false,
             },
             requestOptions,

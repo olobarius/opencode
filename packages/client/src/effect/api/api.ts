@@ -2492,6 +2492,15 @@ export type ExperimentalBlobRemoveOperation<E = never> = (
 export type ExperimentalBrowserTunnelOutput = boolean
 export type ExperimentalBrowserTunnelOperation<E = never> = () => Effect.Effect<ExperimentalBrowserTunnelOutput, E>
 
+export type ExperimentalPluginWebInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type ExperimentalPluginWebOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<Plugin.Info>
+}
+export type ExperimentalPluginWebOperation<E = never> = (
+  input?: ExperimentalPluginWebInput,
+) => Effect.Effect<ExperimentalPluginWebOutput, E>
+
 export type ExperimentalAutomationCreateInput = {
   readonly sessionID?: Session.ID | undefined
   readonly directory?: string | undefined
@@ -2838,6 +2847,7 @@ export interface ExperimentalApi<E = never> {
     readonly remove: ExperimentalBlobRemoveOperation<E>
   }
   readonly browser: { readonly tunnel: ExperimentalBrowserTunnelOperation<E> }
+  readonly plugin: { readonly web: ExperimentalPluginWebOperation<E> }
   readonly automation: {
     readonly create: ExperimentalAutomationCreateOperation<E>
     readonly list: ExperimentalAutomationListOperation<E>
