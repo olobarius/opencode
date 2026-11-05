@@ -85,8 +85,9 @@ function isRouteNotFound(error: unknown) {
 // Artifact previews render HTML and PDF files from blob: URLs; without frame-src and object-src they fall back to
 // default-src 'self' and are blocked. On password-protected servers media elements cannot carry the Authorization
 // header, so video and audio load through the authenticated API into blob: URLs and need media-src blob:.
+// Plugin GUI bundles run as modules imported from blob: URLs, because script-src does not allow eval.
 function csp(hash = "") {
-  return `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'${hash ? ` 'sha256-${hash}'` : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src * data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:`
+  return `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:${hash ? ` 'sha256-${hash}'` : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src * data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:`
 }
 
 function cspForHtml(body: string) {
