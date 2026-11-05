@@ -3034,6 +3034,7 @@ export type ConfigEntry =
           subagent_depth?: number
           location_idle_timeout?: string | false
           machine_relays?: Array<string> | false
+          plugin_gui_web?: boolean | Array<string>
           policies?: Array<{
             action:
               | "provider.use"
@@ -5241,6 +5242,10 @@ export type ExperimentalBlobRemoveInput = { readonly blobID: string }
 export type ExperimentalBlobRemoveOutput = void
 
 export type ExperimentalBrowserTunnelOutput = boolean
+
+export type ExperimentalPluginWebInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type ExperimentalPluginWebOutput = { location: LocationPublicRef; data: Array<PluginInfo> }
 
 export type ExperimentalAutomationCreateInput = {
   readonly sessionID?: string | undefined

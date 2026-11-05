@@ -73,6 +73,12 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
       description:
         "Iroh relay server URLs (`http://` or `https://`) for machine connections. Omit to use n0's public relays, set to `false` or `[]` to disable relays (direct UDP only), or provide one or more custom relay URLs. Changes take effect on server restart.",
     }),
+  plugin_gui_web: Schema.Union([Schema.Boolean, Schema.Array(Schema.String)])
+    .pipe(optional)
+    .annotate({
+      description:
+        "Load the ./gui-experimental window setup of configured plugins in the web app: true for every plugin with a GUI, or the ids of the plugins to load. Defaults to false.",
+    }),
   policies: ConfigPolicy.Info.pipe(Schema.Array, optional).annotate({
     description: "Deprecated: use top-level policies. Ordered policies controlling access to configured resources",
   }),
