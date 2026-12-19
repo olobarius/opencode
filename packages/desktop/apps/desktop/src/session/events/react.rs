@@ -478,6 +478,8 @@ impl App {
         }
         if ty == "plugin.updated" {
             crate::settings::on_invalidate(self, crate::settings::SettingsInvalidation::PluginUpdated(data["eventLocation"]["directory"].as_str()));
+            #[cfg(target_arch = "wasm32")]
+            crate::plugin_host::on_web_plugins_updated(self);
         }
         #[cfg(not(target_arch = "wasm32"))]
         match ty {

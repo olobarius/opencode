@@ -2,7 +2,7 @@
 //! teardown (`GET /api/plugin` + `GET /api/plugin/gui`).
 //!
 //! Strictly native-only and local-sidecar-only in V1:
-//! - On `wasm32`, this module is a zero-cost no-op stub.
+//! - On `wasm32`, it adopts the plugins the server sends to the web app (`web.rs`).
 //! - On native builds, it queries `servers::runtime::own_server()` only when
 //!   `servers::runtime::is_local_sidecar(&ServerKey::sidecar())`, `app.live()`,
 //!   `!flag("--no-plugins")`, and a valid absolute user home directory is available so an adopted
@@ -19,6 +19,8 @@
 mod fetch;
 #[cfg(not(target_arch = "wasm32"))]
 mod reconcile;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
 #[cfg(target_arch = "wasm32")]
 mod imp {
@@ -27,6 +29,8 @@ mod imp {
 
     use crate::App;
 
+    pub(crate) use super::web::on_plugins_updated;
+
     #[derive(Default)]
     pub(crate) struct WindowSidecarSync;
 
@@ -34,13 +38,13 @@ mod imp {
         opencode_kernel::Slot::new();
 
     #[inline]
-    pub(crate) fn has_pending_work(_app: &App) -> bool {
-        false
+    pub(crate) fn has_pending_work(app: &App) -> bool {
+        super::web::has_pending_work(app)
     }
 
     #[inline]
-    pub(crate) fn poll_window(_app: &mut App, _tx: &mut Tx) -> bool {
-        false
+    pub(crate) fn poll_window(app: &mut App, _tx: &mut Tx) -> bool {
+        super::web::poll_window(app)
     }
 
     #[inline]
@@ -765,6 +769,8 @@ mod imp {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use imp::{on_package_teardown_completed, on_plugins_updated, retry_if_failed};
+#[cfg(target_arch = "wasm32")]
+pub(crate) use imp::on_plugins_updated;
 pub(crate) use imp::{
     SIDECAR_GUI_SYNC, has_pending_work, note_remote_gui_server, poll_window, request_package_reload,
 };

@@ -65,6 +65,8 @@ pub(crate) use runtime::sidecar::{
     on_plugins_updated as on_sidecar_plugins_updated,
     retry_if_failed as retry_sidecar_plugins_if_failed,
 };
+#[cfg(target_arch = "wasm32")]
+pub(crate) use runtime::sidecar::on_plugins_updated as on_web_plugins_updated;
 pub use runtime::lifecycle::{drive, fire_named, poll, reload_plugin, toggle};
 pub use servers::{
     ServerRec, all as contributed_servers, authenticating as server_authenticating, changed as servers_changed,

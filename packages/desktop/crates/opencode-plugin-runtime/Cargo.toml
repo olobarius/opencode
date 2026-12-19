@@ -9,6 +9,9 @@ publish = false
 [features]
 default = []
 watch = ["rune-psychoscript/watch"]
+# Compiles plugin JS/TS on wasm32 too, for the plugins the server sends to the web app
+# (`GET /api/experimental/plugin/web`); native always compiles.
+web-compiler = ["rune-psychoscript/compiler"]
 
 [dependencies]
 base64.workspace = true

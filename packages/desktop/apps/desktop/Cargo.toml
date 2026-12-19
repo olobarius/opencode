@@ -42,6 +42,8 @@ frame-profile = ["rune/frame-profile"]
 knobs = ["rune-knobs/panel"]
 # Opt-in zero-backend browser playground preview (`apps/web` `--features playground`).
 web-preview = ["knobs", "perf-monitor"]
+# Web builds: run the plugin GUIs the server allows for the web app (`experimental.plugin_gui_web`).
+plugin-gui-web = ["opencode-plugin-runtime/web-compiler"]
 
 [dependencies]
 base64.workspace = true
