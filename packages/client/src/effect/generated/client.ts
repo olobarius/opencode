@@ -24,6 +24,8 @@ import type {
   PluginCheckOutput,
   PluginUpdateInput,
   PluginUpdateOutput,
+  ExperimentalPluginWebInput,
+  ExperimentalPluginWebOutput,
   SessionListInput,
   SessionListOutput,
   SessionCreateInput,
@@ -511,6 +513,13 @@ const adaptGroupPlugin = (raw: RawClient["server.plugin"]) => ({
   check: EndpointPluginCheck(raw),
   update: EndpointPluginUpdate(raw),
 })
+
+const EndpointExperimentalPluginWeb = (raw: RawClient["server.plugin"]) => (input?: ExperimentalPluginWebInput) =>
+  preserveEffect<ExperimentalPluginWebOutput>()(
+    raw["plugin.web"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const adaptGroupExperimentalPlugin = (raw: RawClient["server.plugin"]) => ({ web: EndpointExperimentalPluginWeb(raw) })
 
 const EndpointSessionList = (raw: RawClient["server.session"]) => (input?: SessionListInput) =>
   preserveEffect<SessionListOutput>()(
@@ -2557,9 +2566,9 @@ const adaptClient = (raw: RawClient) => {
     location: adaptGroupLocation(raw["server.location"]),
     agent: adaptGroupAgent(raw["server.agent"]),
     plugin: adaptGroupPlugin(raw["server.plugin"]),
-    session: adaptGroupSession(raw["server.session"]),
     experimental: {
       ...adaptGroupExperimental(raw["server.experimental"]),
+      plugin: adaptGroupExperimentalPlugin(raw["server.plugin"]),
       session: adaptGroupExperimentalSession(raw["server.session"]),
       generate: adaptGroupExperimentalGenerate(raw["server.generate"]),
       voice: adaptGroupExperimentalVoice(raw["server.voice"]),
@@ -2571,6 +2580,7 @@ const adaptClient = (raw: RawClient) => {
       flag: adaptGroupExperimentalFlag(raw["server.flag"]),
       config: adaptGroupExperimentalConfig(raw["server.config"]),
     },
+    session: adaptGroupSession(raw["server.session"]),
     message: adaptGroupMessage(raw["server.message"]),
     model: adaptGroupModel(raw["server.model"]),
     provider: adaptGroupProvider(raw["server.provider"]),

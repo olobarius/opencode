@@ -1,10 +1,39 @@
+import { Config } from "@opencode/core/config"
+import { Location } from "@opencode/core/location"
+import { LocationServiceMap } from "@opencode/core/location-service-map"
 import { Plugin } from "@opencode/core/plugin"
 import { PluginUpdate } from "@opencode/core/plugin/update"
+import { AbsolutePath } from "@opencode/core/schema"
 import { InvalidRequestError, PluginNotFoundError, ServiceUnavailableError } from "@opencode/protocol/errors"
+import { Global } from "@opencode/util/global"
 import { Cause, Effect, Exit } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "../api"
 import { response } from "../location"
+import { readWebBundle } from "../plugin-web"
+
+// Only the global config may let the web app load a plugin, so a project's own config can't opt itself in.
+const webPluginIDs = Effect.gen(function* () {
+  const global = yield* Global.Service
+  const locations = yield* LocationServiceMap.Service
+  const ids = yield* Config.Service.use((config) =>
+    Effect.map(
+      config.entries(),
+      (entries) =>
+        entries.findLast(
+          (entry): entry is Extract<typeof entry, { readonly type: "document" }> =>
+            entry.type === "document" && entry.info.experimental?.plugin_gui_web !== undefined,
+        )?.info.experimental?.plugin_gui_web ?? [],
+    ),
+  ).pipe(
+    Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(global.config) }))),
+    Effect.tapError((error) =>
+      Effect.logWarning("Failed to read experimental.plugin_gui_web config; serving no plugin GUIs", error),
+    ),
+    Effect.orElseSucceed(() => []),
+  )
+  return new Set(ids)
+})
 
 export const PluginHandler = HttpApiBuilder.group(Api, "server.plugin", (handlers) =>
   handlers
@@ -23,6 +52,25 @@ export const PluginHandler = HttpApiBuilder.group(Api, "server.plugin", (handler
             message: `No active plugin with a ./gui-experimental manifest: ${ctx.query.id}`,
           })
         return yield* response(Effect.succeed(bundle))
+      }),
+    )
+    .handle("plugin.web", () =>
+      Effect.gen(function* () {
+        const allowed = yield* webPluginIDs
+        const plugins = yield* Plugin.Service
+        const ids = allowed.size
+          ? (yield* plugins.list()).flatMap((plugin) =>
+              plugin.id && plugin.features.gui && plugin.state.status === "active" && allowed.has(plugin.id)
+                ? [plugin.id]
+                : [],
+            )
+          : []
+        const bundles = yield* Effect.forEach(ids, (id) =>
+          plugins
+            .gui(id)
+            .pipe(Effect.flatMap((bundle) => (bundle ? readWebBundle(id, bundle) : Effect.succeed(undefined)))),
+        )
+        return yield* response(Effect.succeed(bundles.filter((bundle) => bundle !== undefined)))
       }),
     )
     .handle("plugin.check", (ctx) =>

@@ -3,6 +3,7 @@ import type { Effect, Stream } from "effect"
 import type { Location } from "@opencode/schema/location"
 import type { Agent } from "@opencode/schema/agent"
 import type { Plugin } from "@opencode/schema/plugin"
+import type { Schema } from "effect"
 import type { Session } from "@opencode/schema/session"
 import type { AbsolutePath } from "@opencode/schema/schema"
 import type { Project } from "@opencode/schema/project"
@@ -21,7 +22,6 @@ import type { Skill } from "@opencode/schema/skill"
 import type { SessionContextUsage } from "@opencode/schema/session-context-usage"
 import type { SessionAsset } from "@opencode/schema/session-asset"
 import type { InstructionEntry } from "@opencode/schema/instruction-entry"
-import type { Schema } from "effect"
 import type { Event } from "@opencode/schema/event"
 import type { EventLog } from "@opencode/schema/event-log"
 import type { Workspace } from "@opencode/schema/workspace"
@@ -133,6 +133,25 @@ export interface PluginApi<E = never> {
   readonly gui: PluginGuiOperation<E>
   readonly check: PluginCheckOperation<E>
   readonly update: PluginUpdateOperation<E>
+}
+
+export type ExperimentalPluginWebInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type ExperimentalPluginWebOutput = {
+  readonly location: Location.PublicRef
+  readonly data: ReadonlyArray<{
+    readonly id: Plugin.ID
+    readonly revision: string
+    readonly options: { readonly [x: string]: Schema.Json }
+    readonly manifest: Schema.Json
+    readonly files: ReadonlyArray<{ readonly path: string; readonly text: string }>
+  }>
+}
+export type ExperimentalPluginWebOperation<E = never> = (
+  input?: ExperimentalPluginWebInput,
+) => Effect.Effect<ExperimentalPluginWebOutput, E>
+
+export interface ExperimentalPluginApi<E = never> {
+  readonly web: ExperimentalPluginWebOperation<E>
 }
 
 export type SessionListInput = {
@@ -3626,8 +3645,8 @@ export interface AppApi<E = never> {
   readonly location: LocationApi<E>
   readonly agent: AgentApi<E>
   readonly plugin: PluginApi<E>
-  readonly session: SessionApi<E>
   readonly experimental: ExperimentalApi<E> & {
+    readonly plugin: ExperimentalPluginApi<E>
     readonly session: ExperimentalSessionApi<E>
     readonly generate: ExperimentalGenerateApi<E>
     readonly voice: ExperimentalVoiceApi<E>
@@ -3639,6 +3658,7 @@ export interface AppApi<E = never> {
     readonly flag: ExperimentalFlagApi<E>
     readonly config: ExperimentalConfigApi<E>
   }
+  readonly session: SessionApi<E>
   readonly message: MessageApi<E>
   readonly model: ModelApi<E>
   readonly provider: ProviderApi<E>

@@ -574,6 +574,14 @@ export type ConfigModelVariantSettings = { compaction?: ProviderCompaction; enco
 
 export type PermissionRule = { action: string; resource: string; effect: PermissionEffect }
 
+export type PluginWebBundle = {
+  id: PluginID
+  revision: string
+  options: { [x: string]: JsonValue }
+  manifest: JsonValue
+  files: Array<{ path: string; text: string }>
+}
+
 export type PluginInfo = { id?: PluginID; source: PluginSource; features: PluginFeatures; state: PluginState }
 
 export type AutomationTarget =
@@ -3209,6 +3217,7 @@ export type ConfigEntry =
           subagent_depth?: number
           location_idle_timeout?: string | false
           machine_relays?: Array<string> | false
+          plugin_gui_web?: Array<string>
           policies?: Array<{
             action:
               | "provider.use"
@@ -4078,6 +4087,10 @@ export type PluginUpdateInput = {
 }
 
 export type PluginUpdateOutput = void
+
+export type ExperimentalPluginWebInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type ExperimentalPluginWebOutput = { location: LocationPublicRef; data: Array<PluginWebBundle> }
 
 export type SessionListInput = {
   readonly limit?: number | undefined
